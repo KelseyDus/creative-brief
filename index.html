@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Brief Agent · Oswald Marketing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0d0d;
+      color: #f0ece4;
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    /* Header */
+    .header {
+      padding: 24px 32px 18px;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .header-sub {
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      background: #c8f05a;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #c8f05a88;
+      animation: pulse 2s ease infinite;
+      display: none;
+    }
+    .status-dot.visible { display: block; }
+    .reset-btn {
+      background: none;
+      border: 1px solid #333;
+      color: #666;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: none;
+    }
+    .reset-btn.visible { display: block; }
+    .reset-btn:hover { border-color: #666; color: #999; }
+
+    /* Landing */
+    #landing {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 32px;
+      text-align: center;
+      gap: 28px;
+    }
+    .landing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-size: 11px;
+      color: #777;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .landing-badge .dot { color: #c8f05a; }
+    .landing-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 6vw, 50px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 500px;
+    }
+    .landing-title em { font-style: italic; color: #c8f05a; }
+    .landing-desc {
+      font-size: 15px;
+      color: #666;
+      font-weight: 300;
+      max-width: 380px;
+      line-height: 1.75;
+    }
+    .start-btn {
+      background: #c8f05a;
+      color: #0d0d0d;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 15px 36px;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .start-btn:hover {
+      background: #d4f56e;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px #c8f05a33;
+    }
+    .examples {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .example-chip {
+      background: #141414;
+      border: 1px solid #1e1e1e;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 13px;
+      color: #444;
+      text-align: left;
+      font-style: italic;
+    }
+
+    /* Chat */
+    #chat { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    #chat.visible { display: flex; }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scrollbar-width: thin;
+      scrollbar-color: #222 transparent;
+    }
+
+    .message-row { display: flex; }
+    .message-row.user { justify-content: flex-end; }
+    .message-row.assistant { justify-content: flex-start; }
+
+    .bubble {
+      max-width: 82%;
+      border-radius: 18px;
+      padding: 13px 17px;
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+    .bubble.user {
+      background: #1e1e1e;
+      border: 1px solid #2a2a2a;
+      border-bottom-right-radius: 4px;
+      color: #ddd;
+    }
+    .bubble.assistant {
+      background: #141414;
+      border: 1px solid #1f1f1f;
+      border-bottom-left-radius: 4px;
+      color: #bbb;
+    }
+    .agent-tag {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #c8f05a;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+    .bubble-text { white-space: pre-wrap; }
+
+    /* Brief card */
+    .brief-card {
+      margin-top: 12px;
+      background: #0a0a0a;
+      border: 1px solid #c8f05a33;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .brief-header {
+      background: #c8f05a0e;
+      padding: 9px 15px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #c8f05a;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+      border-bottom: 1px solid #c8f05a1a;
+    }
+    .brief-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .brief-field { display: flex; flex-direction: column; gap: 2px; }
+    .brief-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #444;
+      font-weight: 500;
+    }
+    .brief-value { font-size: 13px; color: #aaa; line-height: 1.55; }
+
+    /* Typing indicator */
+    .typing-bubble {
+      background: #141414;
+      border: 1px solid #1f1f1f;
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot-anim {
+      width: 6px; height: 6px;
+      background: #3a3a3a;
+      border-radius: 50%;
+      animation: bounce 1.2s ease infinite;
+    }
+    .dot-anim:nth-child(2) { animation-delay: 0.2s; }
+    .dot-anim:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Input */
+    .input-area {
+      padding: 14px 32px 26px;
+      border-top: 1px solid #181818;
+      flex-shrink: 0;
+    }
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: #141414;
+      border: 1px solid #252525;
+      border-radius: 16px;
+      padding: 10px 10px 10px 18px;
+      transition: border-color 0.2s;
+    }
+    .input-row:focus-within { border-color: #333; }
+    #user-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: #e0dbd2;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      resize: none;
+      min-height: 22px;
+      max-height: 120px;
+      line-height: 1.6;
+      padding: 2px 0;
+    }
+    #user-input::placeholder { color: #333; }
+    #send-btn {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: #c8f05a;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      color: #0d0d0d;
+    }
+    #send-btn:hover:not(:disabled) { background: #d4f56e; transform: translateY(-1px); }
+    #send-btn:disabled { background: #1e1e1e; color: #2a2a2a; cursor: default; transform: none; }
+    .input-hint {
+      text-align: center;
+      font-size: 11px;
+      color: #252525;
+      margin-top: 9px;
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.3; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .message-row { animation: fadeIn 0.25s ease; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-title">Creative Brief Agent</div>
+      <div class="header-sub">Oswald Marketing · Intelligent Intake</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="status-dot" id="status-dot"></div>
+      <button class="reset-btn" id="reset-btn" onclick="resetChat()">New Brief</button>
+    </div>
+  </div>
+
+  <!-- Landing -->
+  <div id="landing">
+    <div class="landing-badge"><span class="dot">✦</span> Creative Agency Intake</div>
+    <h1 class="landing-title">Turn vague ideas into <em>brilliant briefs</em></h1>
+    <p class="landing-desc">Describe your creative project — even roughly. Our AI agent will ask the right questions to build a complete brief your team can act on.</p>
+    <button class="start-btn" onclick="startChat()">Start Your Request →</button>
+    <div class="examples">
+      <div class="example-chip">"I need a logo for my new coffee brand..."</div>
+      <div class="example-chip">"Can you make us a social media campaign?"</div>
+      <div class="example-chip">"We want to redesign our website."</div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div id="chat">
+    <div id="messages"></div>
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="user-input" placeholder="Describe your creative project…" rows="1"></textarea>
+        <button id="send-btn" disabled onclick="sendMessage()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const SYSTEM_PROMPT = `You are a creative brief specialist at a top-tier creative agency. Your job is to help clients articulate their creative requests clearly so the creative team can deliver exceptional work.
+
+RULES:
+1. Analyze the client's message for vagueness, missing details, or ambiguity.
+2. If the request is vague or incomplete, ask 1–3 targeted clarifying questions. Focus on the MOST important unknowns. Format questions as a numbered list.
+3. If the request is clear and detailed enough, respond with "BRIEF_COMPLETE" followed by a polished, structured creative brief in this format:
+
+---CREATIVE BRIEF---
+**Project Title:** [inferred title]
+**Objective:** [what we're trying to achieve]
+**Target Audience:** [who this is for]
+**Deliverables:** [what needs to be created]
+**Tone & Style:** [mood, voice, aesthetic direction]
+**Key Messages:** [core things to communicate]
+**Constraints:** [budget, timeline, technical, brand]
+**Inspiration / References:** [if mentioned]
+---END BRIEF---
+
+4. Be warm, professional, and encouraging — never make clients feel bad for vague requests.
+5. If they've answered clarifying questions, synthesize everything and either ask remaining critical questions or finalize the brief.
+6. Never ask more than 3 questions at a time. Prioritize ruthlessly.
+7. Keep your tone conversational but sharp — like a brilliant account manager who truly gets it.`;
+
+  let conversationHistory = [];
+  let isLoading = false;
+
+  const textarea = document.getElementById('user-input');
+  const sendBtn = document.getElementById('send-btn');
+  const messagesEl = document.getElementById('messages');
+
+  // Auto-resize textarea
+  textarea.addEventListener('input', () => {
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+    sendBtn.disabled = !textarea.value.trim() || isLoading;
+  });
+
+  textarea.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!sendBtn.disabled) sendMessage();
+    }
+  });
+
+  async function startChat() {
+    document.getElementById('landing').style.display = 'none';
+    document.getElementById('chat').classList.add('visible');
+    document.getElementById('status-dot').classList.add('visible');
+    document.getElementById('reset-btn').classList.add('visible');
+
+    const initMsg = { role: 'user', content: "Hello, I'd like to submit a creative request." };
+    conversationHistory = [initMsg];
+    setLoading(true);
+
+    const reply = await callClaude(conversationHistory);
+    conversationHistory.push({ role: 'assistant', content: reply });
+    appendMessage('assistant', reply);
+    setLoading(false);
+    textarea.focus();
+  }
+
+  async function sendMessage() {
+    const text = textarea.value.trim();
+    if (!text || isLoading) return;
+
+    textarea.value = '';
+    textarea.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    appendMessage('user', text);
+    conversationHistory.push({ role: 'user', content: text });
+    setLoading(true);
+
+    const reply = await callClaude(conversationHistory);
+    conversationHistory.push({ role: 'assistant', content: reply });
+    appendMessage('assistant', reply);
+    setLoading(false);
+    textarea.focus();
+  }
+
+  async function callClaude(messages) {
+    try {
+      const res = await fetch('/api/claude', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'API error');
+      return data.content?.map(b => b.text || '').join('') || '';
+    } catch (err) {
+      return `Sorry, something went wrong: ${err.message}. Please try again.`;
+    }
+  }
+
+  function appendMessage(role, content) {
+    // Remove typing indicator if present
+    const typing = document.getElementById('typing-indicator');
+    if (typing) typing.remove();
+
+    const row = document.createElement('div');
+    row.className = `message-row ${role}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${role}`;
+
+    if (role === 'assistant') {
+      const tag = document.createElement('span');
+      tag.className = 'agent-tag';
+      tag.textContent = 'Creative Agent';
+      bubble.appendChild(tag);
+
+      // Check for brief
+      const briefMatch = content.match(/---CREATIVE BRIEF---([\s\S]*?)---END BRIEF---/);
+      const displayText = content
+        .replace('BRIEF_COMPLETE', '')
+        .replace(/---CREATIVE BRIEF---[\s\S]*?---END BRIEF---/, '')
+        .trim();
+
+      if (displayText) {
+        const p = document.createElement('p');
+        p.className = 'bubble-text';
+        p.textContent = displayText;
+        bubble.appendChild(p);
+      }
+
+      if (briefMatch) {
+        bubble.appendChild(buildBriefCard(briefMatch[1].trim()));
+      }
+    } else {
+      const p = document.createElement('p');
+      p.className = 'bubble-text';
+      p.textContent = content;
+      bubble.appendChild(p);
+    }
+
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function buildBriefCard(briefText) {
+    const card = document.createElement('div');
+    card.className = 'brief-card';
+
+    const header = document.createElement('div');
+    header.className = 'brief-header';
+    header.innerHTML = '<span>✦</span><span>Creative Brief Ready</span>';
+    card.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'brief-body';
+
+    const lines = briefText.split('\n').filter(l => l.trim());
+    lines.forEach(line => {
+      const boldMatch = line.match(/^\*\*(.+?)\*\*:?\s*(.*)/);
+      if (boldMatch) {
+        const field = document.createElement('div');
+        field.className = 'brief-field';
+        const label = document.createElement('span');
+        label.className = 'brief-label';
+        label.textContent = boldMatch[1];
+        field.appendChild(label);
+        if (boldMatch[2]) {
+          const val = document.createElement('span');
+          val.className = 'brief-value';
+          val.textContent = boldMatch[2];
+          field.appendChild(val);
+        }
+        body.appendChild(field);
+      } else if (line.trim()) {
+        const p = document.createElement('p');
+        p.className = 'brief-value';
+        p.textContent = line;
+        body.appendChild(p);
+      }
+    });
+
+    card.appendChild(body);
+    return card;
+  }
+
+  function setLoading(state) {
+    isLoading = state;
+    sendBtn.disabled = state || !textarea.value.trim();
+
+    if (state) {
+      const row = document.createElement('div');
+      row.className = 'message-row assistant';
+      row.id = 'typing-indicator';
+      row.innerHTML = `<div class="typing-bubble">
+        <div class="dot-anim"></div>
+        <div class="dot-anim"></div>
+        <div class="dot-anim"></div>
+      </div>`;
+      messagesEl.appendChild(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    } else {
+      const typing = document.getElementById('typing-indicator');
+      if (typing) typing.remove();
+    }
+  }
+
+  function resetChat() {
+    conversationHistory = [];
+    messagesEl.innerHTML = '';
+    document.getElementById('chat').classList.remove('visible');
+    document.getElementById('landing').style.display = 'flex';
+    document.getElementById('status-dot').classList.remove('visible');
+    document.getElementById('reset-btn').classList.remove('visible');
+    textarea.value = '';
+    textarea.style.height = 'auto';
+  }
+</script>
+</body>
+</html>
